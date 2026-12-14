@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>준거가격 실험실</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2433;--sub:#5d6678;--line:#e3dfd4;--main:#3346d3;--gain:#11875a;--loss:#d23f3f;--tag:#ffd84d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;word-break:keep-all}
+header{text-align:center;padding:48px 16px 28px}
+header h1{font-size:clamp(30px,6vw,52px);letter-spacing:-1px}
+header h1 span{background:linear-gradient(transparent 60%,var(--tag) 60%)}
+header p{color:var(--sub);margin-top:8px;font-size:18px}
+nav{position:sticky;top:0;z-index:5;background:rgba(246,244,238,.95);border-bottom:1px solid var(--line);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav a{text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#fff}
+nav a:hover{background:var(--ink);color:#fff}
+main{max-width:860px;margin:0 auto;padding:0 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;margin-top:28px;scroll-margin-top:70px}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:18px;margin:18px 0 8px}
+.lead{color:var(--sub);margin-bottom:18px}
+button{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 18px}
+button:hover:not(:disabled){background:var(--ink);color:#fff}
+button.primary{background:var(--main);border-color:var(--main);color:#fff}
+button:disabled{cursor:default;opacity:.85}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center;justify-content:center}
+.hidden{display:none!important}
+.note{background:#eef0ff;border-radius:12px;padding:14px 16px;margin-top:16px}
+input[type=range]{width:100%;accent-color:var(--main);height:30px}
+.product{text-align:center;padding:10px}
+.emoji{font-size:72px;line-height:1.2}
+.tag{display:inline-block;background:var(--tag);font-weight:800;border-radius:8px;padding:6px 16px;transform:rotate(-2deg);margin:8px 0}
+.big{font-size:34px;font-weight:800}
+.bar-wrap{display:flex;gap:32px;justify-content:center;align-items:flex-end;height:220px;margin-top:20px}
+.bar-col{width:130px;text-align:center;font-size:14px}
+.bar{border-radius:10px 10px 0 0;background:var(--main);transition:height .7s;min-height:2px;margin:4px 0}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}
+svg{width:100%;height:auto;display:block}
+.verdict{text-align:center;font-size:20px;font-weight:800;margin-top:10px;min-height:66px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.box{border:2px solid var(--line);border-radius:14px;padding:16px}
+.menu .box{text-align:center;cursor:pointer}
+.menu .box:hover{border-color:var(--main)}
+.menu .box.on{border-color:var(--main);background:#eef0ff}
+.price{font-size:22px;font-weight:800}
+.strike{text-decoration:line-through;color:var(--sub)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;font-weight:500}
+.opt.ok,.opt.ok:disabled{background:var(--gain);border-color:var(--gain);color:#fff;opacity:1}
+.opt.no,.opt.no:disabled{background:var(--loss);border-color:var(--loss);color:#fff;opacity:1}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:0 16px 40px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>준거가격</span> 실험실</h1>
+  <p>같은 가격인데 왜 어떤 때는 싸고, 어떤 때는 비싸게 느껴질까?</p>
+</header>
+
+<nav>
+  <a href="#exp">① 체험 실험</a>
+  <a href="#concept">② 눈으로 보기</a>
+  <a href="#type">③ 두 가지 종류</a>
+  <a href="#life">④ 생활 속 사례</a>
+  <a href="#quiz">⑤ 퀴즈</a>
+</nav>
+
+<main>
+
+<section id="exp">
+  <h2>① 내 마음속 가격은 얼마?</h2>
+  <p class="lead">한 명씩 돌아가며 답해 보세요. 다른 친구의 답은 보지 않기!</p>
+  <div class="product">
+    <div class="emoji">🥤</div>
+    <strong>보온·보냉 텀블러 (500ml)</strong><br>
+    <span class="tag" id="anchorTag"></span>
+    <p>이 텀블러를 산다면 <b>최대 얼마까지</b> 낼 수 있나요?</p>
+    <div class="big" id="bidOut">20,000원</div>
+    <input type="range" id="bid" min="3000" max="60000" step="1000" value="20000" aria-label="지불할 최대 금액">
+    <div class="row center">
+      <button class="primary" id="submitBid">제출하고 다음 사람</button>
+      <button id="reveal">결과 공개</button>
+      <button id="resetExp">처음부터</button>
+    </div>
+    <p id="count" class="lead" style="margin:10px 0 0">참여 0명</p>
+  </div>
+  <div id="expResult" class="hidden">
+    <div class="bar-wrap">
+      <div class="bar-col"><b id="avgA">-</b><div class="bar" id="barA"></div>A: 48,000원을 본 사람<br><span id="nA"></span></div>
+      <div class="bar-col"><b id="avgB">-</b><div class="bar" id="barB" style="background:#e8833a"></div>B: 12,000원을 본 사람<br><span id="nB"></span></div>
+    </div>
+    <div class="note" id="expNote"></div>
+  </div>
+</section>
+
+<section id="concept">
+  <h2>② 준거가격을 눈으로 보기</h2>
+  <p class="lead"><b>준거가격</b>(Reference Price)은 어떤 가격이 싼지 비싼지 판단할 때 <b>비교 기준으로 삼는 가격</b>입니다.</p>
+  <div class="ctrl">
+    <label>🧠 내 준거가격 <span id="refOut"></span></label>
+    <input type="range" id="ref" min="5000" max="50000" step="1000" value="30000">
+    <label>🏷️ 실제 판매가격 <span id="actOut"></span></label>
+    <input type="range" id="act" min="5000" max="50000" step="1000" value="20000">
+  </div>
+
+  <h3>가격 눈금</h3>
+  <svg id="line" viewBox="0 0 600 120" role="img" aria-label="준거가격과 판매가격 비교 눈금"></svg>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+
+  <h3>마음이 느끼는 크기 (전망이론)</h3>
+  <p class="lead">같은 금액이라도 <b style="color:var(--loss)">손해</b>는 <b style="color:var(--gain)">이득</b>보다 더 크게 느껴집니다. 이것을 <b>손실회피</b>라고 합니다.</p>
+  <svg id="curve" viewBox="0 0 600 360" role="img" aria-label="이득과 손실의 가치함수 그래프"></svg>
+  <div class="row center" style="margin-top:8px">
+    <button data-d="10000">1만 원 싸게</button>
+    <button data-d="0">준거가격 그대로</button>
+    <button data-d="-10000">1만 원 비싸게</button>
+  </div>
+  <div class="note">💡 판매가격을 바꾸지 않고 <b>준거가격만</b> 움직여 보세요. 가격표는 그대로인데 느낌이 달라집니다.<br><small>그래프는 카너먼·트버스키의 가치함수를 이용한 예시 모형입니다. 실제 느낌의 크기는 사람마다 다릅니다.</small></div>
+</section>
+
+<section id="type">
+  <h2>③ 준거가격은 어디에서 올까?</h2>
+  <div class="grid">
+    <div class="box"><h3 style="margin-top:0">🧠 내적 준거가격</h3>내 <b>기억과 경험</b> 속에 있는 가격<ul style="margin:8px 0 0 18px"><li>지난번에 산 가격</li><li>평소에 자주 본 가격</li><li>"이 정도면 적당해" 하는 가격</li></ul></div>
+    <div class="box"><h3 style="margin-top:0">👀 외적 준거가격</h3>지금 <b>눈앞에 제시된</b> 가격<ul style="margin:8px 0 0 18px"><li>"정가 50,000원 → 29,000원"</li><li>옆에 진열된 상품의 가격</li><li>"타사 가격 대비" 광고</li></ul></div>
+  </div>
+  <h3>분류해 보기</h3>
+  <p id="sortQ" class="price" style="font-size:19px"></p>
+  <div class="row"><button data-s="in">🧠 내적</button><button data-s="out">👀 외적</button></div>
+  <p id="sortR" style="margin-top:10px;font-weight:700" aria-live="polite"></p>
+</section>
+
+<section id="life">
+  <h2>④ 생활 속 준거가격</h2>
+
+  <h3>🍝 식당 메뉴판: 하나를 고르세요</h3>
+  <div class="grid menu" id="menu"></div>
+  <div class="row" style="margin-top:12px"><button id="addMenu">비싼 메뉴 하나 추가해 보기</button></div>
+  <div class="note hidden" id="menuNote">59,000원짜리가 생기자 29,000원이 덜 비싸 보이지 않나요? 비싼 메뉴는 많이 팔리지 않아도 <b>비교 기준</b>을 끌어올릴 수 있습니다. 가운데를 고르게 되는 <b>타협효과</b>도 함께 작용합니다.</div>
+
+  <h3>🏖️ 해변의 음료수 (리처드 세일러의 연구)</h3>
+  <p>해변에 누워 있는데 친구가 차가운 음료를 사다 주겠다고 합니다. 음료도, 마시는 장소(해변)도 똑같고 <b>파는 곳</b>만 다릅니다. 얼마까지 낼까요?</p>
+  <div class="row" style="margin-top:10px"><button data-b="h">고급 리조트 호텔에서 사 온다면</button><button data-b="g">허름한 동네 가게에서 사 온다면</button></div>
+  <div class="note hidden" id="beerNote"></div>
+
+  <h3>🏷️ 할인 가격표: 진짜 이득일까?</h3>
+  <div class="grid">
+    <div class="box"><b>A 매장 운동화</b><br><span class="strike">120,000원</span><br><span class="price" style="color:var(--loss)">50% 할인 60,000원</span></div>
+    <div class="box"><b>B 매장 같은 운동화</b><br>항상 같은 가격<br><span class="price">55,000원</span></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button id="saleBtn">어디가 이득일까?</button></div>
+  <div class="note hidden" id="saleNote"><b>B 매장이 5,000원 더 쌉니다.</b> A 매장의 '120,000원'은 눈길을 끄는 외적 준거가격입니다. 실제로 팔린 적 없는 가격을 '정가'처럼 부풀려 표시하면 소비자를 속이는 광고가 될 수 있습니다.</div>
+
+  <h3>✅ 현명한 소비자의 3가지 질문</h3>
+  <label><input type="checkbox"> 할인 전 가격이 없었어도 이 가격에 살까?</label><br>
+  <label><input type="checkbox"> 다른 판매처의 실제 가격을 비교했나?</label><br>
+  <label><input type="checkbox"> 지금 나에게 정말 필요한 물건인가?</label>
+</section>
+
+<section id="quiz">
+  <h2>⑤ 확인 퀴즈</h2>
+  <div id="quizBox"></div>
+</section>
+
+<section>
+  <h2>💬 함께 토론하기</h2>
+  <ol style="margin-left:20px">
+    <li>최근 "싸게 샀다"고 느낀 물건이 있나요? 그때 비교한 가격은 무엇이었나요?</li>
+    <li>가격을 올린 뒤 크게 할인해 주는 판매 방식은 괜찮을까요?</li>
+    <li>내가 학교 축제에서 음료를 판다면 준거가격을 어떻게 활용할까요? 정직한 방법으로 설계해 보세요.</li>
+  </ol>
+</section>
+</main>
+<footer>수업용 교육 자료 · 인터넷 연결 없이도 작동합니다</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+
+/* ① 실험 */
+let data={A:[],B:[]}, group, total=0;
+function nextPerson(){
+  // 두 사람씩 묶어 A, B를 무작위 순서로 배정 (인원을 고르게)
+  if(total%2===0) group=Math.random()<.5?'A':'B'; else group=group==='A'?'B':'A';
+  $('anchorTag').textContent='다른 매장 판매가 '+(group==='A'?'48,000원':'12,000원');
+  $('bid').value=20000; $('bidOut').textContent=won(20000);
+}
+$('bid').oninput=e=>$('bidOut').textContent=won(e.target.value);
+$('submitBid').onclick=()=>{
+  data[group].push(+$('bid').value); total++;
+  $('count').textContent='참여 '+total+'명 · 저장되었습니다. 다음 사람에게 넘겨 주세요.';
+  $('expResult').classList.add('hidden'); nextPerson();
+};
+$('reveal').onclick=()=>{
+  $('expResult').classList.remove('hidden');
+  const avg={};
+  ['A','B'].forEach(g=>{
+    const a=data[g]; avg[g]=a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+    $('avg'+g).textContent=a.length?won(avg[g]):'응답 없음';
+    $('bar'+g).style.height=(a.length?avg[g]/60000*150:0)+'px';
+    $('n'+g).textContent='('+a.length+'명)';
+  });
+  let msg;
+  if(avg.A===null||avg.B===null) msg='두 그룹을 비교하려면 2명 이상 참여해야 합니다.';
+  else if(avg.A>avg.B) msg='<b>A그룹이 평균 '+won(avg.A-avg.B)+' 더 높게</b> 답했습니다. 텀블러는 똑같은데, 먼저 본 가격이 기준점이 된 것입니다.';
+  else msg='이번에는 A그룹이 더 높게 답하지 않았습니다. 인원이 적으면 개인 차이가 크게 나타날 수 있어요. 왜 그랬는지, 각자 어떤 가격을 기준으로 삼았는지 이야기해 보세요.';
+  $('expNote').innerHTML=msg;
+};
+$('resetExp').onclick=()=>{data={A:[],B:[]};total=0;$('count').textContent='참여 0명';$('expResult').classList.add('hidden');nextPerson();};
+nextPerson();
+
+/* ② 시각화 */
+const NS='http://www.w3.org/2000/svg';
+function el(svg,tag,attr,text){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attr) e.setAttribute(k,attr[k]);
+  if(text!==undefined) e.textContent=text;
+  svg.appendChild(e); return e;
+}
+const value=x=>x>=0?Math.pow(x,.88):-2.25*Math.pow(-x,.88); // x: 천 원 단위
+function draw(){
+  const r=+$('ref').value, a=+$('act').value, d=r-a;
+  $('refOut').textContent=won(r); $('actOut').textContent=won(a);
+  const col=d>0?'var(--gain)':d<0?'var(--loss)':'var(--sub)';
+
+  const L=$('line'); L.innerHTML='';
+  const X=p=>30+(p-5000)/45000*540;
+  el(L,'rect',{x:30,y:54,width:X(r)-30,height:12,fill:'#bfe6d4'});
+  el(L,'rect',{x:X(r),y:54,width:570-X(r),height:12,fill:'#f6caca'});
+  el(L,'line',{x1:X(r),y1:32,x2:X(r),y2:80,stroke:'var(--ink)','stroke-width':3,'stroke-dasharray':'5 3'});
+  el(L,'text',{x:Math.min(540,Math.max(60,X(r))),y:22,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'var(--ink)'},'🧠 준거가격');
+  el(L,'circle',{cx:X(a),cy:60,r:13,fill:col,stroke:'#fff','stroke-width':3});
+  el(L,'text',{x:Math.min(540,Math.max(60,X(a))),y:100,'text-anchor':'middle','font-size':15,'font-weight':700,fill:col},'🏷️ 판매가격');
+  el(L,'text',{x:30,y:116,'font-size':12,fill:'var(--sub)'},'← 저렴');
+  el(L,'text',{x:570,y:116,'font-size':12,'text-anchor':'end',fill:'var(--sub)'},'비쌈 →');
+
+  $('verdict').style.color=col;
+  $('verdict').innerHTML=d>0?'😄 "싸다!" <br>'+won(d)+' 이득을 본 느낌':d<0?'😠 "비싸!" <br>'+won(-d)+' 손해를 보는 느낌':'😐 "적당하네" <br>이득도 손해도 아닌 느낌';
+
+  const C=$('curve'); C.innerHTML='';
+  const max=Math.abs(value(-45)), px=x=>300+x/45*270, py=v=>180-v/max*160;
+  el(C,'line',{x1:20,y1:180,x2:580,y2:180,stroke:'#bbb'});
+  el(C,'line',{x1:300,y1:10,x2:300,y2:350,stroke:'#bbb'});
+  const path=(from,to,color)=>{let s='';for(let x=from;x<=to;x++)s+=(x===from?'M':'L')+px(x)+' '+py(value(x));el(C,'path',{d:s,fill:'none',stroke:color,'stroke-width':4});};
+  path(-45,0,'var(--loss)'); path(0,45,'var(--gain)');
+  const t=(x,y,s,anchor,color)=>el(C,'text',{x,y,'font-size':14,'text-anchor':anchor,fill:color||'var(--sub)','font-weight':700},s);
+  t(580,200,'이득 (싸게 삼) →','end'); t(20,170,'← 손해 (비싸게 삼)','start');
+  t(310,22,'기쁨 ↑','start'); t(310,345,'속상함 ↓','start'); t(308,198,'준거가격','start');
+  const x=d/1000, v=value(x);
+  el(C,'line',{x1:px(x),y1:180,x2:px(x),y2:py(v),stroke:col,'stroke-width':2,'stroke-dasharray':'4 3'});
+  el(C,'circle',{cx:px(x),cy:py(v),r:10,fill:col,stroke:'#fff','stroke-width':3});
+  if(d!==0) t(d>0?px(x):Math.max(px(x)+14,50), d>0?py(v)-16:py(v)+5, '느낌의 크기 '+Math.round(Math.abs(v)), d>0?'middle':'start', col);
+}
+$('ref').oninput=$('act').oninput=draw;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+  const r=Math.min(40000,Math.max(15000,+$('ref').value));
+  $('ref').value=r; $('act').value=r-+b.dataset.d; draw();
+});
+draw();
+
+/* ③ 분류 */
+const sorts=[
+  ['"지난주에 편의점에서 이 음료를 1,800원에 샀는데."','in','내 구매 경험에서 나온 기준'],
+  ['가격표에 적힌 "권장소비자가 25,000원"','out','판매 상황에서 눈앞에 제시된 가격'],
+  ['"떡볶이 1인분은 원래 4,000원쯤 하지."','in','기억 속에 자리 잡은 가격'],
+  ['홈쇼핑의 "백화점가 30만 원!"이라는 말','out','광고가 제시한 비교 가격']
+];
+let si=0, sLock=false;
+function showSort(){$('sortQ').textContent=(si+1)+'/'+sorts.length+'. '+sorts[si][0];$('sortR').textContent='';sLock=false;}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+  if(sLock) return;
+  const [,ans,why]=sorts[si], ok=b.dataset.s===ans;
+  $('sortR').textContent=(ok?'⭕ 정답! ':'❌ 다시 생각해 보세요. ')+(ok?why:'');
+  $('sortR').style.color=ok?'var(--gain)':'var(--loss)';
+  if(ok){sLock=true;setTimeout(()=>{si=(si+1)%sorts.length;showSort();},1600);}
+});
+showSort();
+
+/* ④ 사례 */
+let menus=[['기본 파스타',18000],['해산물 파스타',29000]];
+function drawMenu(){
+  $('menu').innerHTML='';
+  menus.forEach(([n,p])=>{
+    const b=document.createElement('button');
+    b.className='box'; b.innerHTML=n+'<br><span class="price">'+won(p)+'</span>';
+    b.onclick=()=>{[...$('menu').children].forEach(c=>c.classList.remove('on'));b.classList.add('on');};
+    $('menu').appendChild(b);
+  });
+}
+drawMenu();
+$('addMenu').onclick=e=>{menus.push(['랍스터 파스타',59000]);drawMenu();$('menuNote').classList.remove('hidden');e.target.disabled=true;e.target.textContent='추가됨! 다시 골라 보세요';};
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
+  $('beerNote').classList.remove('hidden');
+  $('beerNote').innerHTML=(b.dataset.b==='h'?'<b>호텔:</b> 응답자들이 낼 수 있다고 한 금액의 중앙값은 <b>2.65달러</b>':'<b>동네 가게:</b> 응답자들이 낼 수 있다고 한 금액의 중앙값은 <b>1.50달러</b>')+'였습니다. 두 버튼을 모두 눌러 비교해 보세요. 파는 곳에 따라 "이 정도가 적당하다"는 기준이 달라집니다.<br><small>Thaler(1985). 원래 연구의 상품은 맥주였으며, 여기서는 수업에 맞게 음료로 바꿔 소개했습니다.</small>';
+});
+$('saleBtn').onclick=()=>$('saleNote').classList.remove('hidden');
+
+/* ⑤ 퀴즈 */
+const quiz=[
+  ['준거가격이란?',['가게가 물건을 들여온 가격','가격을 판단할 때 비교 기준으로 삼는 가격','가장 비싼 상품의 가격'],1,'소비자가 싸다/비싸다를 판단하는 마음속 또는 눈앞의 기준입니다.'],
+  ['준거가격이 3만 원인 사람이 2만 5천 원짜리를 보면?',['비싸다고 느낀다','싸다고 느낀다','가격은 아무 영향이 없다'],1,'판매가격이 준거가격보다 낮으면 이득으로 느낍니다.'],
+  ['다음 중 외적 준거가격의 예는?',['지난번에 산 가격의 기억','평소 생각하는 적정 가격','가격표의 "정가 40,000원"'],2,'눈앞에 제시된 가격은 외적 준거가격입니다.'],
+  ['손실회피를 바르게 설명한 것은?',['같은 크기라면 손해를 이득보다 더 크게 느낀다','이득을 손해보다 항상 더 크게 느낀다','할인 상품을 무조건 피한다'],0,'그래프에서 손실 쪽 곡선이 더 가파른 이유입니다.'],
+  ['"정가 10만 원 → 4만 원" 광고를 봤을 때 가장 현명한 행동은?',['60% 할인이니 바로 산다','다른 판매처의 실제 가격을 확인한다','정가가 높으니 품질이 좋다고 믿는다'],1,'제시된 정가에만 기대지 말고 실제 시장가격을 비교하세요.']
+];
+function buildQuiz(){
+  let done=0, score=0;
+  const box=$('quizBox'); box.innerHTML='';
+  quiz.forEach(([q,opts,ans,why],i)=>{
+    const d=document.createElement('div');
+    d.innerHTML='<h3>Q'+(i+1)+'. '+q+'</h3>';
+    const ex=document.createElement('div'); ex.className='note hidden';
+    const btns=opts.map((o,j)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{
+        btns.forEach(x=>x.disabled=true);
+        btns[ans].classList.add('ok');
+        if(j===ans) score++; else b.classList.add('no');
+        ex.textContent=(j===ans?'정답! ':'아쉬워요. ')+why; ex.classList.remove('hidden');
+        if(++done===quiz.length){
+          const r=document.createElement('div'); r.className='verdict';
+          r.innerHTML='점수: '+score+' / '+quiz.length+(score===quiz.length?' 🏆':'')+'<br>';
+          const again=document.createElement('button'); again.textContent='다시 풀기'; again.onclick=buildQuiz;
+          r.appendChild(again); box.appendChild(r);
+        }
+      };
+      d.appendChild(b); return b;
+    });
+    d.appendChild(ex); box.appendChild(d);
+  });
+}
+buildQuiz();
+</script>
+</body>
+</html>
